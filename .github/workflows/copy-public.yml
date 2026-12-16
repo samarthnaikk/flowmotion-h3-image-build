@@ -1,0 +1,27 @@
+name: copy-public
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install skopeo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq skopeo
+          df -h /
+      - name: Copy private image to public package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          skopeo inspect --creds "$ACTOR:$GH_TOKEN" docker://ghcr.io/samarthnaikk/flowmotion-h3-env:20261216-v1 | head -30
+          skopeo copy --all --retry-times 3 \
+            --src-creds "$ACTOR:$GH_TOKEN" \
+            --dest-creds "$ACTOR:$GH_TOKEN" \
+            docker://ghcr.io/samarthnaikk/flowmotion-h3-env:20261216-v1 \
+            docker://ghcr.io/samarthnaikk/flowmotion-h3-env-public:20261216-v1
+          skopeo inspect --creds "$ACTOR:$GH_TOKEN" docker://ghcr.io/samarthnaikk/flowmotion-h3-env-public:20261216-v1 | head -30
