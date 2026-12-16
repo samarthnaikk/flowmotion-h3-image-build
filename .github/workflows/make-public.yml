@@ -1,0 +1,16 @@
+name: make-public
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  make-public:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set package public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method GET /user/packages/container/flowmotion-h3-env || true
+          gh api --method PATCH /user/packages/container/flowmotion-h3-env -f visibility=public
