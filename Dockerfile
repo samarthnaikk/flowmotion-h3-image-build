@@ -1,11 +1,12 @@
-FROM runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04
+FROM python:3.11-slim-bookworm
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     H3_PROFILE=5090 \
     COMFY_DIR=/workspace/ComfyUI
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ffmpeg git ca-certificates curl && rm -rf /var/lib/apt/lists/*
+      ffmpeg git ca-certificates curl libgl1 libglib2.0-0 libsndfile1 \
+ && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /workspace/ComfyUI && cd /workspace/ComfyUI \
  && git init -q . \
  && git remote add origin https://github.com/comfyanonymous/ComfyUI \
